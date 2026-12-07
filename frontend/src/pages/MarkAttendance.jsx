@@ -16,7 +16,8 @@ import {
   STATUS_CARD_COLORS,
 } from "../utils/rollNumbers";
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 
 const MarkAttendance = () => {
   const { user } = useAuth();
@@ -96,7 +97,7 @@ const MarkAttendance = () => {
     };
   }, [records]);
 
-  const canProceedStep1 = !!date;
+  const canProceedStep1 = date === todayISO();
   const canProceedStep2 = !!year;
   const canProceedStep3 = !!className;
   const canProceedStep4 = !!section;
@@ -130,7 +131,7 @@ const MarkAttendance = () => {
     setRangeError("");
     const initial = {};
     filteredRolls.forEach((rn) => {
-      initial[rn] = "Present";
+      initial[rn] = "Absent";
     });
     setRecords(initial);
 
@@ -157,7 +158,7 @@ const MarkAttendance = () => {
       toast.error("This roll number already exists in the list");
       return;
     }
-    setRecords((prev) => ({ ...prev, [rn]: "Present" }));
+    setRecords((prev) => ({ ...prev, [rn]: "Absent" }));
     setManualRoll("");
   };
 
@@ -191,6 +192,10 @@ const MarkAttendance = () => {
   };
 
   const handleSaveClick = async () => {
+    if (date !== todayISO()) {
+      toast.error("Attendance can only be marked for today");
+      return;
+    }
     if (rollNumbers.length === 0) {
       toast.error("Generate the student list first");
       return;
@@ -213,6 +218,11 @@ const MarkAttendance = () => {
   };
 
   const confirmSave = async () => {
+    if (date !== todayISO()) {
+      setConfirmOpen(false);
+      toast.error("Attendance can only be marked for today");
+      return;
+    }
     setConfirmOpen(false);
     setSaving(true);
     try {
@@ -279,6 +289,8 @@ const MarkAttendance = () => {
             <input
               type="date"
               value={date}
+              min={todayISO()}
+              max={todayISO()}
               onChange={(e) => setDate(e.target.value)}
               className="mt-3 w-full max-w-xs rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
             />

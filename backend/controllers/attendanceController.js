@@ -3,6 +3,10 @@ const Classroom = require("../models/Classroom");
 const Notification = require("../models/Notification");
 
 const VALID_STATUSES = ["Present", "Absent", "Half Day"];
+const APP_TIME_ZONE = "Asia/Kolkata";
+
+const getTodayDate = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(new Date());
 
 // @route POST /api/attendance
 // @desc  Save a new attendance session (blocked if one already exists for date+year+class+section)
@@ -12,6 +16,10 @@ exports.saveAttendance = async (req, res, next) => {
 
     if (!date || !year || !className || !section) {
       return res.status(400).json({ message: "Date, year, class and section are required" });
+    }
+
+    if (date !== getTodayDate()) {
+      return res.status(400).json({ message: "Attendance can only be marked for today" });
     }
 
     if (!Array.isArray(students)) {
