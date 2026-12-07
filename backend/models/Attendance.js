@@ -79,8 +79,9 @@ attendanceSchema.index(
 );
 
 attendanceSchema.virtual("summary").get(function () {
-  const summary = { total: this.students.length, present: 0, absent: 0, halfDay: 0 };
-  this.students.forEach((s) => {
+  const students = Array.isArray(this.students) ? this.students : [];
+  const summary = { total: students.length, present: 0, absent: 0, halfDay: 0 };
+  students.forEach((s) => {
     if (s.status === "Present") summary.present += 1;
     else if (s.status === "Absent") summary.absent += 1;
     else if (s.status === "Half Day") summary.halfDay += 1;
